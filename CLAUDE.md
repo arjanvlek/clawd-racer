@@ -266,15 +266,15 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
 | Source | Used for | License |
 |--------|----------|---------|
 | [markeasting/engine-audio](https://github.com/markeasting/engine-audio) | BAC Mono engine WAV samples + crossfade algorithm | MIT |
-| User-provided "Indie Kart Main Menu Theme" MP3 | Menu/results background music | — |
+| User-provided "Indie Kart Main Menu Theme" MP3 (Suno) | Menu/results background music | Non-commercial |
 | User-provided "Midnight Gridlock" MP3 (Suno) | City Circuit race music | Non-commercial |
-| User-provided menu background image | Menu screen background | — |
+| [Menu background image](https://chatgpt.com/share/69bd08c9-54fc-800f-ae1c-be186634b1b3) (ChatGPT) | Menu screen background | — |
 | User-provided "Desert Dash" MP3 (Suno) | Desert Dash race music | Non-commercial |
 | User-provided "Jungle Run" MP3 (Suno) | Jungle Run race music | Non-commercial |
 | User-provided "Country Road" MP3 (Suno) | Country Road race music | Non-commercial |
-| User-provided logo image | Menu screen title logo | — |
+| [Logo image](https://chatgpt.com/share/69bd08c9-54fc-800f-ae1c-be186634b1b3) (ChatGPT) | Menu screen title logo | — |
 | [Finish flag icon](https://www.flaticon.com/free-icon/finish-flag_1247820) (Flaticon) | Finish flag icon | Flaticon license |
-| [Clawd logo](https://www.stickermule.com/claudecode/item/19156132) (StickerMule) | Player car roof icon | — |
+| [Clawd logo](https://www.stickermule.com/claudecode/item/19156131) (Anthropic) | Player car roof icon | — |
 
 ## Known Limitations & Findings
 
