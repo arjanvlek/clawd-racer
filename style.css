@@ -1,0 +1,141 @@
+/* Clawd Racer - IE6 Compatible CSS */
+body {
+    background-color: #1a1a2e;
+    color: #cccccc;
+    font-family: "Courier New", Courier, monospace;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+a {
+    color: #00ff00;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #66ff66;
+    text-decoration: underline;
+}
+
+.wrapper {
+    width: 820px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.header {
+    background-color: #0d0d1a;
+    border-bottom: 2px solid #00ff00;
+    padding: 15px 0;
+}
+
+.title {
+    font-size: 36px;
+    color: #00ff00;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin: 0;
+    padding: 0;
+    font-family: "Courier New", Courier, monospace;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #ff6600;
+    margin-top: 5px;
+}
+
+.nav {
+    background-color: #111122;
+    border-bottom: 1px solid #333355;
+    padding: 8px 0;
+    font-size: 12px;
+}
+
+.nav a {
+    color: #ff6600;
+    margin: 0 10px;
+}
+
+.content {
+    padding: 15px 0;
+}
+
+.game-container {
+    border: 3px solid #00ff00;
+    background-color: #000000;
+    width: 800px;
+    height: 600px;
+    margin: 10px auto;
+}
+
+.info-table {
+    width: 800px;
+    margin: 15px auto;
+    border: 1px solid #333355;
+    border-collapse: collapse;
+    background-color: #111122;
+}
+
+.info-table td {
+    border: 1px solid #333355;
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 12px;
+}
+
+.info-table .section-header {
+    background-color: #1a1a3a;
+    color: #00ff00;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.controls-key {
+    color: #ff6600;
+    font-weight: bold;
+}
+
+.footer {
+    background-color: #0d0d1a;
+    border-top: 2px solid #00ff00;
+    padding: 15px 0;
+    font-size: 11px;
+    color: #666666;
+    margin-top: 20px;
+}
+
+.footer .counter {
+    color: #ff6600;
+    font-size: 12px;
+}
+
+.blink {
+    text-decoration: blink;
+    color: #ff6600;
+}
+
+.green {
+    color: #00ff00;
+}
+
+.orange {
+    color: #ff6600;
+}
+
+.small {
+    font-size: 10px;
+}
+
+.noflash {
+    color: #ff0000;
+    font-size: 14px;
+    padding: 20px;
+}
+
+.marquee-text {
+    color: #ffff00;
+    font-size: 12px;
+}

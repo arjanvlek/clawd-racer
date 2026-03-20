@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+
+# Built / packaged versions of the game
+*.swf
+*.zip

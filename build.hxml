@@ -1,0 +1,5 @@
+--main Main
+--swf clawd-racer.swf
+--swf-version 9
+-D swf-header=800:600:30:1a1a2e
+-cp src
