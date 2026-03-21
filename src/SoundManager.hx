@@ -155,6 +155,12 @@ class SoundManager {
         tOffLow.volume = offGain * lowGain * BASE_VOL;
         tOffHigh.volume = offGain * highGain * BASE_VOL;
 
+        // Self-healing: if a channel failed to start (null), retry one per frame
+        if (chOnLow == null) { chOnLow = sndOnLow.play(0, 100, tOnLow); }
+        else if (chOnHigh == null) { chOnHigh = sndOnHigh.play(0, 100, tOnHigh); }
+        else if (chOffLow == null) { chOffLow = sndOffLow.play(0, 100, tOffLow); }
+        else if (chOffHigh == null) { chOffHigh = sndOffHigh.play(0, 100, tOffHigh); }
+
         if (chOnLow != null) chOnLow.soundTransform = tOnLow;
         if (chOnHigh != null) chOnHigh.soundTransform = tOnHigh;
         if (chOffLow != null) chOffLow.soundTransform = tOffLow;
@@ -164,6 +170,10 @@ class SoundManager {
     public function tick(dt:Float):Void {
         if (collisionCooldown > 0) collisionCooldown -= dt;
         if (screechCooldown > 0) screechCooldown -= dt;
+        // Self-healing: retry race music if it failed to start
+        if (raceMusicSound != null && raceMusicChannel == null) {
+            raceMusicChannel = raceMusicSound.play(0, 100, new flash.media.SoundTransform(0.7));
+        }
     }
 
     public function playCollision():Void {
