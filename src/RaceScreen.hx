@@ -27,12 +27,13 @@ class RaceScreen {
 
     public var raceFinished:Bool;
     public var quitToMenu:Bool;
+    private var enginePreloaded:Bool;
     public var results:Array<{name:String, time:Float, bestLap:Float, color:Int}>;
     private var finishOrder:Int;
 
     private static inline var TOTAL_LAPS:Int = 3;
 
-    public function new(parent:flash.display.Sprite, trackIndex:Int) {
+    public function new(parent:flash.display.Sprite, trackIndex:Int, sharedSound:SoundManager) {
         this.trackIndex = trackIndex;
         sprite = new flash.display.Sprite();
         parent.addChild(sprite);
@@ -104,10 +105,12 @@ class RaceScreen {
         hud = new HUD(hudLayer);
         hud.drawBackground();
 
-        sound = new SoundManager();
+        sound = sharedSound;
+        sound.preloadRaceMusic(trackIndex);
 
         state = "countdown";
         prevState = "";
+        enginePreloaded = false;
         countdownTime = 3.0;
         raceTime = 0;
         lastTick = flash.Lib.getTimer();
@@ -178,6 +181,12 @@ class RaceScreen {
 
     private function updateCountdown(dt:Float):Void {
         countdownTime -= dt;
+
+        // Preload one engine sound per frame during countdown (avoids FP9 audio deadlock)
+        if (!enginePreloaded) {
+            enginePreloaded = sound.preloadEngineStep();
+        }
+
         if (countdownTime > 2) {
             hud.showCountdown("3");
             if (countdownTime + dt > 3 && countdownTime <= 3) sound.playBeep();
@@ -191,8 +200,8 @@ class RaceScreen {
             hud.showCountdown("GO!");
             if (countdownTime + dt > 0) {
                 sound.playBeepGo();
-                sound.startEngine();
-                sound.startRaceMusic(trackIndex);
+                sound.startEngine();    // just unmutes — already playing silently
+                sound.startRaceMusic(); // just unmutes — already playing silently
             }
             if (countdownTime < -1) {
                 hud.hideCountdown();

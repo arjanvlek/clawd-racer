@@ -240,20 +240,6 @@ class Track {
 
     public function pushInsideBounds(car:Car):Bool {
         var pushed = false;
-        // Check against each road segment boundary
-        var closestDist:Float = 999999;
-        var closestSegIdx = 0;
-
-        for (i in 0...waypoints.length) {
-            var next = (i + 1) % waypoints.length;
-            var d = MathUtil.distToSegment(car.x, car.y, waypoints[i].x, waypoints[i].y, waypoints[next].x, waypoints[next].y);
-            if (d < closestDist) {
-                closestDist = d;
-                closestSegIdx = i;
-            }
-        }
-
-        // If outside world bounds, push back
         var margin:Float = 15;
         if (car.x < margin) { car.x = margin; car.speed *= 0.5; pushed = true; }
         if (car.y < margin) { car.y = margin; car.speed *= 0.5; pushed = true; }

@@ -89,15 +89,34 @@ class SoundManager {
         tOffHigh = new flash.media.SoundTransform(0);
         collisionCooldown = 0;
         screechCooldown = 0;
+        enginePreloadStep = 0;
+    }
+
+    // Pre-start sounds silently one per frame to avoid FP9 audio thread deadlock.
+    private var enginePreloadStep:Int;
+    private var raceMusicSound:flash.media.Sound;
+
+    public function preloadEngineStep():Bool {
+        var silent = new flash.media.SoundTransform(0);
+        switch (enginePreloadStep) {
+            case 0: chOnLow = sndOnLow.play(0, 100, silent);
+            case 1: chOnHigh = sndOnHigh.play(0, 100, silent);
+            case 2: chOffLow = sndOffLow.play(0, 100, silent);
+            case 3: chOffHigh = sndOffHigh.play(0, 100, silent);
+            case 4:
+                // Trigger decode of race music: play silently then immediately stop
+                if (raceMusicSound != null) {
+                    var ch = raceMusicSound.play(0, 0, silent);
+                    if (ch != null) ch.stop();
+                }
+        }
+        enginePreloadStep++;
+        return enginePreloadStep >= 5;
     }
 
     public function startEngine():Void {
-        if (chOnLow == null) {
-            chOnLow = sndOnLow.play(0, 999999, tOnLow);
-            chOnHigh = sndOnHigh.play(0, 999999, tOnHigh);
-            chOffLow = sndOffLow.play(0, 999999, tOffLow);
-            chOffHigh = sndOffHigh.play(0, 999999, tOffHigh);
-        }
+        // Just unmute — channels already playing silently
+        updateEngine(0, 0);
     }
 
     public function stopEngine():Void {
@@ -169,7 +188,7 @@ class SoundManager {
 
     public function startMenuMusic():Void {
         if (menuMusicChannel == null) {
-            menuMusicChannel = menuMusic.play(0, 999999, new flash.media.SoundTransform(0.5));
+            menuMusicChannel = menuMusic.play(0, 100, new flash.media.SoundTransform(0.5));
         }
     }
 
@@ -180,17 +199,22 @@ class SoundManager {
         }
     }
 
-    public function startRaceMusic(trackIndex:Int):Void {
+    // Store race music reference for preloading; actual play happens at startRaceMusic
+    public function preloadRaceMusic(trackIndex:Int):Void {
         stopRaceMusic();
-        var snd:flash.media.Sound = switch (trackIndex) {
+        raceMusicSound = switch (trackIndex) {
             case 0: raceCity;
             case 1: raceDesert;
             case 2: raceJungle;
             case 3: raceCountry;
             default: null;
         };
-        if (snd != null) {
-            raceMusicChannel = snd.play(0, 999999, new flash.media.SoundTransform(0.7));
+    }
+
+    // Play race music from the beginning (decode was triggered during preload step)
+    public function startRaceMusic():Void {
+        if (raceMusicSound != null) {
+            raceMusicChannel = raceMusicSound.play(0, 100, new flash.media.SoundTransform(0.7));
         }
     }
 

@@ -67,7 +67,7 @@ class Main extends flash.display.Sprite {
         cleanup();
         currentTrack = trackIndex;
         state = "racing";
-        raceScreen = new RaceScreen(this, trackIndex);
+        raceScreen = new RaceScreen(this, trackIndex, sound);
         ensureOverlayOnTop();
     }
 
