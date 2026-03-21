@@ -13,9 +13,9 @@
 <!-- HEADER -->
 <table width="820" border="0" cellpadding="0" cellspacing="0">
 <tr>
-    <td class="header">
-        <img src="images/logo.png" alt="CLAWD RACER" width="320" height="213" style="display: block; margin: 0 auto;">
-        <div class="subtitle">The Ultimate Top-Down Flash Racing Experience!</div>
+    <td class="header" align="center">
+        <img src="images/logo.png" alt="CLAWD RACER" width="320" height="213"><br>
+        <span class="subtitle">The Ultimate Top-Down Flash Racing Experience!</span>
     </td>
 </tr>
 </table>
@@ -23,7 +23,7 @@
 <!-- NAVIGATION -->
 <table width="820" border="0" cellpadding="0" cellspacing="0">
 <tr>
-    <td class="nav">
+    <td class="nav" align="center">
         <a href="#">HOME</a> |
         <a href="#game">PLAY GAME</a> |
         <a href="#controls">CONTROLS</a> |
@@ -32,23 +32,12 @@
 </tr>
 </table>
 
-<!-- MARQUEE -->
-<table width="820" border="0" cellpadding="0" cellspacing="0">
-<tr>
-    <td style="background-color: #0d0d1a; padding: 4px;">
-        <marquee class="marquee-text" scrollamount="3">
-            &#9733; NEW! Version 1.0 Released! &#9733; 4 Exciting Tracks &#9733; 3 AI Opponents &#9733; Lap Timing &#9733; Sound Effects &#9733; Best viewed in Internet Explorer 6.0 at 1024x768 &#9733;
-        </marquee>
-    </td>
-</tr>
-</table>
-
 <!-- GAME AREA -->
 <a name="game"></a>
 <table width="820" border="0" cellpadding="0" cellspacing="0">
 <tr>
-    <td class="content">
-        <p class="green" style="font-size: 16px;"><b>&#9660; PLAY CLAWD RACER &#9660;</b></p>
+    <td class="content" align="center">
+        <p class="green" style="font-size: 16px;"><b>=== PLAY CLAWD RACER ===</b></p>
 
         <div class="game-container">
             <!--[if IE]>
@@ -60,6 +49,7 @@
                 <param name="bgcolor" value="#1a1a2e">
                 <param name="allowScriptAccess" value="sameDomain">
             <![endif]-->
+            <!--[if !IE]>-->
                 <object type="application/x-shockwave-flash"
                         data="clawd-racer.swf"
                         width="800" height="600">
@@ -67,25 +57,29 @@
                     <param name="quality" value="high">
                     <param name="bgcolor" value="#1a1a2e">
                     <param name="allowScriptAccess" value="sameDomain">
-                    <!-- Fallback content -->
-                    <div class="noflash" style="background: url('images/menu_bg.jpg') center center no-repeat; background-size: cover; width: 800px; height: 600px; position: relative;">
-                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #000000; filter: alpha(opacity=70); opacity: 0.7;"></div>
-                        <div style="position: relative; padding-top: 120px;">
-                            <p><img src="images/logo.png" alt="CLAWD RACER" width="240" height="160" border="0"></p>
-                            <p style="font-size: 16px; color: #ffffff;"><b>Adobe Flash Player is required to play Clawd Racer.</b></p>
-                            <p>
-                                <a href="https://get.adobe.com/flashplayer/">
-                                    <img src="images/get_flash.gif" alt="Get Adobe Flash Player" border="0"
-                                         width="158" height="39">
-                                </a>
-                            </p>
-                            <p class="small" style="color: #cccccc;">Requires Flash Player 9 or higher</p>
-                            <p class="small" style="color: #888;">
+            <!--<![endif]-->
+                    <!-- Fallback: shown when Flash is not available -->
+                    <table width="800" height="600" border="0" cellpadding="0" cellspacing="0"
+                           style="background-color: #1a1a2e; background-image: url(images/menu_bg.jpg);">
+                    <tr><td align="center" valign="middle">
+                        <table width="500" border="0" cellpadding="20" cellspacing="0"
+                               style="background-color: #000000; filter: alpha(opacity=85); opacity: 0.85;">
+                        <tr><td align="center">
+                            <img src="images/logo.png" alt="CLAWD RACER" width="240" height="160" border="0"><br><br>
+                            <font size="3" color="#ffffff"><b>Adobe Flash Player is required to play Clawd Racer.</b></font><br><br>
+                            <a href="https://get.adobe.com/flashplayer/">
+                                <img src="images/get_flash.gif" alt="Get Adobe Flash Player" border="0"
+                                     width="158" height="39">
+                            </a><br><br>
+                            <font size="1" color="#cccccc">Requires Flash Player 9 or higher</font><br><br>
+                            <font size="1" color="#888888">
                                 Tip: You can also use the <a href="https://ruffle.rs/" style="color: #ff6600;">Ruffle</a>
                                 browser extension to play Flash content in modern browsers!
-                            </p>
-                        </div>
-                    </div>
+                            </font>
+                        </td></tr>
+                        </table>
+                    </td></tr>
+                    </table>
                 </object>
             <!--[if IE]>
             </object>
@@ -99,14 +93,14 @@
 <a name="controls"></a>
 <table class="info-table" cellpadding="0" cellspacing="0">
 <tr>
-    <td class="section-header" colspan="2">&#9733; GAME CONTROLS</td>
+    <td class="section-header" colspan="2">* GAME CONTROLS</td>
 </tr>
 <tr>
     <td width="400">
-        <span class="controls-key">W / &#8593;</span> - Accelerate<br>
-        <span class="controls-key">S / &#8595;</span> - Brake / Reverse<br>
-        <span class="controls-key">A / &#8592;</span> - Steer Left<br>
-        <span class="controls-key">D / &#8594;</span> - Steer Right
+        <span class="controls-key">W / UP</span> - Accelerate<br>
+        <span class="controls-key">S / DOWN</span> - Brake / Reverse<br>
+        <span class="controls-key">A / LEFT</span> - Steer Left<br>
+        <span class="controls-key">D / RIGHT</span> - Steer Right
     </td>
     <td width="400">
         <span class="controls-key">SPACE</span> - Handbrake (drift!)<br>
@@ -116,7 +110,7 @@
     </td>
 </tr>
 <tr>
-    <td class="section-header" colspan="2">&#9733; AVAILABLE TRACKS</td>
+    <td class="section-header" colspan="2">* AVAILABLE TRACKS</td>
 </tr>
 <tr>
     <td colspan="2">
@@ -127,14 +121,16 @@
     </td>
 </tr>
 <tr>
-    <td class="section-header" colspan="2">&#9733; TIPS &amp; TRICKS</td>
+    <td class="section-header" colspan="2">* TIPS &amp; TRICKS</td>
 </tr>
 <tr>
     <td colspan="2">
-        &#8226; Use the handbrake (SPACE) on tight corners to drift through them!<br>
-        &#8226; Going off-track slows you down significantly - stay on the road!<br>
-        &#8226; Race 3 laps against 3 AI opponents - watch out for Red, he's fast!<br>
-        &#8226; Try to beat your best lap time on each track!
+        <ul style="padding-left: 0; margin-left: 18px; margin-top: 0; margin-bottom: 0">
+            <li>Use the handbrake (SPACE) on tight corners to drift through them!</li>
+            <li>Going off-track slows you down significantly - stay on the road!</li>
+            <li>Race 3 laps against 3 AI opponents - watch out for Red, he's fast!</li>
+            <li>Try to beat your best lap time on each track!</li>
+        </ul>
     </td>
 </tr>
 </table>
@@ -143,7 +139,7 @@
 <a name="about"></a>
 <table class="info-table" cellpadding="0" cellspacing="0" style="margin-top: 15px;">
 <tr>
-    <td class="section-header">&#9733; ABOUT CLAWD RACER</td>
+    <td class="section-header">* ABOUT CLAWD RACER</td>
 </tr>
 <tr>
     <td>
@@ -152,9 +148,9 @@
         across 4 unique tracks, complete with engine sounds, collision effects, and
         lap timing!<br><br>
         <span class="small">
-            Built with Haxe &rarr; SWF | Flash Player 9+ required<br>
-            Optimized for Pentium 4 / 512MB RAM systems<br>
-            &copy; 2006 Clawd Racer. All Rights Reserved.
+            Built with Claude Code | Flash Player 9+ required<br>
+            &copy; 2026 Arjan Vlek. All Rights Reserved.<br>
+            View Source Code at <a href="https://github.com/arjanvlek/clawd-racer">GitHub</a> (MIT license, requires a modern browser to view)
         </span>
     </td>
 </tr>
@@ -163,18 +159,11 @@
 <!-- FOOTER -->
 <table width="820" border="0" cellpadding="0" cellspacing="0">
 <tr>
-    <td class="footer">
-        <span class="counter">You are visitor #
-            <script type="text/javascript">
-                document.write(Math.floor(Math.random() * 90000) + 10000);
-            </script>
-            <noscript>00000</noscript>
-        </span>
-        <br><br>
+    <td class="footer" align="center">
         Best viewed in <b>Internet Explorer 6.0</b> at <b>1024x768</b> resolution<br>
-        <span class="small">Made with Notepad | Valid HTML 4.01</span><br><br>
+        <span class="small">Made with Claude Code, Opus 4.6 (1M context) | Valid HTML 4.01</span><br><br>
         <span class="small" style="color: #444;">
-            &#169; 2006 Clawd Racer | Powered by Macromedia Flash
+            &#169; 2026 Arjan Vlek | Powered by Macromedia Flash
         </span>
     </td>
 </tr>
