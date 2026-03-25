@@ -7,10 +7,20 @@ class HUD {
     private var bestLapText:flash.text.TextField;
     private var speedText:flash.text.TextField;
     private var countdownText:flash.text.TextField;
+    private var effectText:flash.text.TextField;
+    private var rocketLabel:flash.text.TextField;
+
+    private var rocketCount:Int;
+    private var activeEffect:String;
+    private var effectTimer:Float;
 
     public function new(parent:flash.display.Sprite) {
         sprite = new flash.display.Sprite();
         parent.addChild(sprite);
+
+        rocketCount = 0;
+        activeEffect = "";
+        effectTimer = 0;
 
         var fmt = new flash.text.TextFormat();
         fmt.font = "_sans";
@@ -41,6 +51,27 @@ class HUD {
         countdownText = makeField(200, 230, 400, cdFmt);
         countdownText.height = 100;
         countdownText.visible = false;
+
+        // Effect indicator text (bottom-center)
+        var effectFmt = new flash.text.TextFormat();
+        effectFmt.font = "_sans";
+        effectFmt.color = 0xFFFFFF;
+        effectFmt.size = 14;
+        effectFmt.bold = true;
+        effectFmt.align = flash.text.TextFormatAlign.CENTER;
+        effectText = makeField(340, 572, 120, effectFmt);
+        effectText.visible = false;
+
+        // Rocket "SPACE" label (bottom-left)
+        var rocketFmt = new flash.text.TextFormat();
+        rocketFmt.font = "_sans";
+        rocketFmt.color = 0xFFFFFF;
+        rocketFmt.size = 9;
+        rocketFmt.bold = true;
+        rocketFmt.align = flash.text.TextFormatAlign.CENTER;
+        rocketLabel = makeField(5, 580, 55, rocketFmt);
+        rocketLabel.text = "SPACE";
+        rocketLabel.visible = false;
     }
 
     private function makeField(x:Float, y:Float, w:Float, fmt:flash.text.TextFormat):flash.text.TextField {
@@ -65,6 +96,36 @@ class HUD {
         speedText.text = Std.string(Std.int(Math.abs(speed) * 0.6)) + " km/h";
     }
 
+    public function updatePowerupDisplay(rocketNum:Int, effect:String, effectTime:Float):Void {
+        rocketCount = rocketNum;
+        activeEffect = effect;
+        effectTimer = effectTime;
+
+        rocketLabel.visible = rocketNum > 0;
+        if (rocketNum > 1) {
+            rocketLabel.text = "SPACE x" + Std.string(rocketNum);
+        } else {
+            rocketLabel.text = "SPACE";
+        }
+
+        if (effect != "") {
+            effectText.visible = true;
+            var timeStr = Std.string(Std.int(effectTime * 10) / 10);
+            if (effect == "speed") {
+                effectText.textColor = 0x33FF33;
+                effectText.text = "BOOST " + timeStr + "s";
+            } else if (effect == "snail") {
+                effectText.textColor = 0xFF3333;
+                effectText.text = "SLOW " + timeStr + "s";
+            } else if (effect == "stun") {
+                effectText.textColor = 0xFFFF00;
+                effectText.text = "STUNNED " + timeStr + "s";
+            }
+        } else {
+            effectText.visible = false;
+        }
+    }
+
     public function showCountdown(text:String):Void {
         countdownText.text = text;
         countdownText.visible = true;
@@ -87,6 +148,37 @@ class HUD {
         if (countdownText.visible) {
             g.beginFill(0x000000, 0.6);
             g.drawRect(300, 225, 200, 110);
+            g.endFill();
+        }
+        // Rocket icon (bottom-left)
+        if (rocketCount > 0) {
+            g.beginFill(0x000000, 0.5);
+            g.drawRect(5, 540, 55, 55);
+            g.endFill();
+            // Rocket shape
+            var ix:Float = 32;
+            var iy:Float = 560;
+            g.beginFill(0xFF3300);
+            g.moveTo(ix, iy - 12);
+            g.lineTo(ix + 7, iy + 7);
+            g.lineTo(ix - 7, iy + 7);
+            g.lineTo(ix, iy - 12);
+            g.endFill();
+            // Count badge (top-right of icon box)
+            if (rocketCount > 1) {
+                g.beginFill(0xFFFFFF, 0.9);
+                g.drawCircle(50, 548, 8);
+                g.endFill();
+            }
+        }
+        // Effect indicator background (bottom-center)
+        if (activeEffect != "") {
+            var color:Int = 0x000000;
+            if (activeEffect == "speed") color = 0x33FF33;
+            else if (activeEffect == "snail") color = 0xFF3333;
+            else if (activeEffect == "stun") color = 0xFFFF00;
+            g.beginFill(color, 0.3);
+            g.drawRect(340, 568, 120, 25);
             g.endFill();
         }
     }

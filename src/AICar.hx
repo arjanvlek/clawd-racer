@@ -1,9 +1,11 @@
 class AICar {
     public var car:Car;
+    public var firedRocket:Bool;
     private var waypoints:Array<{x:Float, y:Float}>;
     private var currentWP:Int;
     private var stuckTimer:Float;
     private var lastProgress:Float;
+    private var rocketCooldown:Float;
 
     public function new(x:Float, y:Float, angle:Float, color:Int, name:String, speedMult:Float, waypoints:Array<{x:Float, y:Float}>) {
         car = new Car(x, y, angle, color, name);
@@ -12,10 +14,21 @@ class AICar {
         currentWP = 1;
         stuckTimer = 0;
         lastProgress = 0;
+        firedRocket = false;
+        rocketCooldown = 0;
     }
 
     public function update(allCars:Array<Car>, onTrack:Bool, dt:Float):Void {
+        firedRocket = false;
         if (car.finished) return;
+
+        car.tickEffects(dt);
+
+        // Stunned: no control, just coast
+        if (car.stunTimer > 0) {
+            car.applyPhysics(0, 0, false, onTrack, dt);
+            return;
+        }
 
         var wp = waypoints[currentWP];
         var dx = wp.x - car.x;
@@ -87,6 +100,32 @@ class AICar {
         }
 
         var handbrake = sharpness > 1.2 && dist < 60;
+
+        // Rocket firing decision — don't fire when in 1st place (no one ahead)
+        if (rocketCooldown > 0) rocketCooldown -= dt;
+        if (car.rockets > 0 && rocketCooldown <= 0 && car.position > 1) {
+            var bestDist:Float = 300;
+            var hasTarget = false;
+            for (other in allCars) {
+                if (other == car) continue;
+                var odx = other.x - car.x;
+                var ody = other.y - car.y;
+                var od = Math.sqrt(odx * odx + ody * ody);
+                if (od < bestDist && od > 20) {
+                    var toOther = Math.atan2(ody, odx);
+                    var aDiff = Math.abs(MathUtil.angleDiff(car.angle, toOther));
+                    if (aDiff < 0.8) { // ~45 degrees
+                        bestDist = od;
+                        hasTarget = true;
+                    }
+                }
+            }
+            if (hasTarget) {
+                car.rockets--;
+                firedRocket = true;
+                rocketCooldown = 2.0;
+            }
+        }
 
         car.applyPhysics(throttle, steerInput, handbrake, onTrack, dt);
     }

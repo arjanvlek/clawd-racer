@@ -16,6 +16,12 @@ class Car {
     public var prevY:Float;
     public var isPlayer:Bool;
 
+    // Power-up state
+    public var rockets:Int;
+    public var speedBoostTimer:Float;
+    public var snailTimer:Float;
+    public var stunTimer:Float;
+
     private static inline var MAX_SPEED:Float = 350;
     private static inline var REVERSE_MAX:Float = 105;
     private static inline var ACCEL:Float = 300;
@@ -25,6 +31,12 @@ class Car {
     private static inline var HANDBRAKE_STEER_MULT:Float = 1.5;
     private static inline var HANDBRAKE_DRAG:Float = 5.0;
     private static inline var OFF_TRACK_DRAG:Float = 8.0;
+
+    private static inline var SPEED_BOOST_DURATION:Float = 3.0;
+    private static inline var SPEED_BOOST_MULT:Float = 1.5;
+    private static inline var SNAIL_DURATION:Float = 3.0;
+    private static inline var SNAIL_MULT:Float = 0.5;
+    private static inline var STUN_DURATION:Float = 3.0;
 
     public var speedMult:Float;
 
@@ -46,15 +58,51 @@ class Car {
         this.prevY = y;
         this.isPlayer = false;
         this.speedMult = 1.0;
+        this.rockets = 0;
+        this.speedBoostTimer = 0;
+        this.snailTimer = 0;
+        this.stunTimer = 0;
+    }
+
+    public function tickEffects(dt:Float):Void {
+        if (speedBoostTimer > 0) speedBoostTimer -= dt;
+        if (snailTimer > 0) snailTimer -= dt;
+        if (stunTimer > 0) stunTimer -= dt;
+    }
+
+    public function applyPowerup(type:String):Void {
+        switch (type) {
+            case "speed":
+                speedBoostTimer = SPEED_BOOST_DURATION;
+                snailTimer = 0;
+            case "rocket":
+                rockets++;
+            case "snail":
+                snailTimer = SNAIL_DURATION;
+                speedBoostTimer = 0;
+        }
     }
 
     public function applyPhysics(throttle:Float, steerInput:Float, handbrake:Bool, onTrack:Bool, dt:Float):Void {
         prevX = x;
         prevY = y;
 
+        // Stunned: rapid deceleration, no control
+        if (stunTimer > 0) {
+            speed *= (1 - 5.0 * dt); // rapid decel
+            x += Math.cos(angle) * speed * dt;
+            y += Math.sin(angle) * speed * dt;
+            return;
+        }
+
+        // Power-up effect multiplier (affects accel + max speed)
+        var effectMult:Float = 1.0;
+        if (speedBoostTimer > 0) effectMult = SPEED_BOOST_MULT;
+        else if (snailTimer > 0) effectMult = SNAIL_MULT;
+
         // Acceleration / braking
         if (throttle > 0) {
-            speed += ACCEL * throttle * dt;
+            speed += ACCEL * effectMult * throttle * dt;
         } else if (throttle < 0) {
             if (speed > 10) {
                 speed -= BRAKE_DECEL * (-throttle) * dt;
@@ -69,7 +117,7 @@ class Car {
         speed *= (1 - drag * dt);
 
         // Speed limits
-        var maxSpd = MAX_SPEED * speedMult;
+        var maxSpd = MAX_SPEED * speedMult * effectMult;
         if (speed > maxSpd) speed = maxSpd;
         if (speed < -REVERSE_MAX * speedMult) speed = -REVERSE_MAX * speedMult;
 
@@ -139,5 +187,20 @@ class Car {
         g.lineTo(cx - cos * ww + sin * wh, cy - sin * ww - cos * wh);
         g.lineTo(cx - cos * ww - sin * wh, cy - sin * ww + cos * wh);
         g.endFill();
+
+        // Power-up effect ring
+        if (speedBoostTimer > 0) {
+            g.lineStyle(2, 0x33FF33, 0.7);
+            g.drawCircle(sx, sy, 14);
+            g.lineStyle();
+        } else if (snailTimer > 0) {
+            g.lineStyle(2, 0xFF3333, 0.7);
+            g.drawCircle(sx, sy, 14);
+            g.lineStyle();
+        } else if (stunTimer > 0) {
+            g.lineStyle(2, 0xFFFF00, 0.8);
+            g.drawCircle(sx, sy, 14);
+            g.lineStyle();
+        }
     }
 }

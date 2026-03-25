@@ -17,6 +17,9 @@ class RaceScreen {
     private var hud:HUD;
     private var sound:SoundManager;
     private var pauseOverlay:PauseOverlay;
+    private var powerUps:Array<PowerUp>;
+    private var rockets:Array<Rocket>;
+    private var explosions:Array<{x:Float, y:Float, timer:Float}>;
 
     private var raceTime:Float;
     private var countdownTime:Float;
@@ -101,6 +104,11 @@ class RaceScreen {
         // Collect all cars
         allCars = [player.car];
         for (ai in aiCars) allCars.push(ai.car);
+
+        // Power-ups
+        powerUps = PowerUp.spawnSet(trackDef.waypoints, trackDef.halfWidth, 4);
+        rockets = [];
+        explosions = [];
 
         hud = new HUD(hudLayer);
         hud.drawBackground();
@@ -217,6 +225,11 @@ class RaceScreen {
         // Update sound cooldowns
         sound.tick(dt);
 
+        // Tick power-up respawn timers
+        for (pu in powerUps) {
+            pu.tick(dt, trackDef.waypoints, trackDef.halfWidth);
+        }
+
         // Update player
         var playerOnTrack = track.isOnTrack(player.car.x, player.car.y);
         player.update(playerOnTrack, dt);
@@ -225,6 +238,73 @@ class RaceScreen {
         for (ai in aiCars) {
             var aiOnTrack = track.isOnTrack(ai.car.x, ai.car.y);
             ai.update(allCars, aiOnTrack, dt);
+        }
+
+        // Power-up pickup detection
+        for (pu in powerUps) {
+            if (!pu.active) continue;
+            for (c in allCars) {
+                if (c.finished) continue;
+                if (pu.checkPickup(c)) {
+                    var puType = pu.type;
+                    c.applyPowerup(puType);
+                    pu.active = false;
+                    pu.respawnTimer = 8.0;
+                    if (c.isPlayer) {
+                        sound.playPickup();
+                        if (puType == "speed") sound.playBoost();
+                    }
+                    break;
+                }
+            }
+        }
+
+        // Rocket creation
+        if (player.firedRocket) {
+            rockets.push(new Rocket(player.car.x, player.car.y, player.car.angle, player.car));
+            sound.playRocketFire();
+        }
+        for (ai in aiCars) {
+            if (ai.firedRocket) {
+                rockets.push(new Rocket(ai.car.x, ai.car.y, ai.car.angle, ai.car));
+                sound.playRocketFire();
+            }
+        }
+
+        // Rocket updates and hit detection
+        var ri = rockets.length;
+        while (ri > 0) {
+            ri--;
+            var r = rockets[ri];
+            r.update(dt);
+            if (!r.alive) {
+                rockets.splice(ri, 1);
+                continue;
+            }
+            var hit = false;
+            for (c in allCars) {
+                if (c.finished || c.stunTimer > 0) continue;
+                if (r.checkHit(c)) {
+                    c.stunTimer = 3.0;
+                    c.speed *= 0.3;
+                    r.alive = false;
+                    explosions.push({x: c.x, y: c.y, timer: 0.5});
+                    sound.playExplosion();
+                    rockets.splice(ri, 1);
+                    hit = true;
+                    break;
+                }
+            }
+        }
+
+        // Explosion timer tick
+        var ei = explosions.length;
+        while (ei > 0) {
+            ei--;
+            explosions[ei].timer -= dt;
+            if (explosions[ei].timer <= 0) {
+                explosions.splice(ei, 1);
+            }
         }
 
         // Car-car collisions
@@ -252,7 +332,7 @@ class RaceScreen {
             if (c.finished) continue;
             var result = checkpoint.check(c.prevX, c.prevY, c.x, c.y, c.lap, c.nextCheckpoint);
             if (result.crossedStart && c.lap > 1) {
-                // Completed a lap
+                // Completed a lap — record time
                 var lapTime = raceTime - c.currentLapStart;
                 if (lapTime < c.bestLapTime) c.bestLapTime = lapTime;
                 c.currentLapStart = raceTime;
@@ -349,11 +429,36 @@ class RaceScreen {
         // Draw track
         track.render(g, camera.x, camera.y, 800, 600);
 
+        // Power-ups (on road surface, under cars)
+        for (pu in powerUps) {
+            pu.draw(g, camera.x, camera.y, raceTime);
+        }
+
         // Draw cars (AI first, player on top)
         for (ai in aiCars) {
             ai.car.draw(g, camera.x, camera.y);
         }
         player.car.draw(g, camera.x, camera.y);
+
+        // Rockets (on top of cars for visibility)
+        for (r in rockets) {
+            r.draw(g, camera.x, camera.y);
+        }
+
+        // Explosions
+        for (e in explosions) {
+            var esx = e.x - camera.x;
+            var esy = e.y - camera.y;
+            var progress = 1.0 - (e.timer / 0.5);
+            var radius = 10 + progress * 20;
+            var alpha = 1.0 - progress;
+            g.beginFill(0xFF6600, alpha * 0.8);
+            g.drawCircle(esx, esy, radius);
+            g.endFill();
+            g.beginFill(0xFFCC00, alpha * 0.5);
+            g.drawCircle(esx, esy, radius * 0.6);
+            g.endFill();
+        }
 
         // Position clawd icon on player car roof
         clawdSprite.x = player.car.x - camera.x;
@@ -366,6 +471,13 @@ class RaceScreen {
         var currentLapTime = raceTime - player.car.currentLapStart;
         hud.update(lapClamp, TOTAL_LAPS, raceTime, player.car.position, allCars.length,
                    player.car.speed, currentLapTime, player.car.bestLapTime);
+        // Power-up HUD
+        var effect = "";
+        var effectTime:Float = 0;
+        if (player.car.stunTimer > 0) { effect = "stun"; effectTime = player.car.stunTimer; }
+        else if (player.car.speedBoostTimer > 0) { effect = "speed"; effectTime = player.car.speedBoostTimer; }
+        else if (player.car.snailTimer > 0) { effect = "snail"; effectTime = player.car.snailTimer; }
+        hud.updatePowerupDisplay(player.car.rockets, effect, effectTime);
         hud.drawBackground();
     }
 

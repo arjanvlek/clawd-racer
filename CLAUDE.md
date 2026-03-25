@@ -95,6 +95,26 @@ AI cars follow track waypoints with proportional steering (`angleDiff * 2.5`). K
 - Blue: 0.97
 - Yellow: 0.93
 
+**AI rocket behavior**: Fires at nearest car ahead within 300px and ~45° cone. 2-second cooldown after pickup prevents instant-fire. AI does not actively seek power-ups — pickups happen naturally while following waypoints.
+
+### Power-Up System
+
+**PowerUp.hx**: 4 power-ups spawn on the track at random road positions (random segment + perpendicular offset within halfWidth). Types: `"speed"` (cyan), `"rocket"` (red), `"snail"` (purple). On pickup: deactivate, respawn at new position after 8s with re-randomized type.
+
+| Type | Effect | Duration | Visual |
+|------|--------|----------|--------|
+| Speed Boost | 1.5× max speed | 3s | Cyan ring around car |
+| Rocket | Fire projectile (space key) | Until fired | Red triangle in bottom-left HUD |
+| Snail | 0.5× max speed | 3s | Purple ring around car |
+
+**Car.hx power-up state**: `hasRocket`, `speedBoostTimer`, `snailTimer`, `stunTimer`. Speed boost and snail cancel each other. Stun (from rocket hit) causes rapid deceleration and disables all input for 3s (yellow ring). `tickEffects(dt)` decrements timers. Effect multiplier applied in `applyPhysics()` speed limits: `maxSpd = MAX_SPEED * speedMult * effectMult`.
+
+**Rocket.hx**: Projectile travels at 600 px/s in firing car's facing direction. Max lifetime 2s. Hit radius 18px (skips owner car). On hit: target stunned for 3s, loses 70% speed, explosion visual (expanding orange/yellow circles, 0.5s) + explosion sound.
+
+**Spacebar dual-use**: If player has a rocket → fires rocket (keypress consumed). Otherwise → handbrake. Player fires once per press (key consumed via `keysDown.set(32, false)`).
+
+**Rendering order**: Track → Power-ups → AI cars → Player car → Rockets → Explosions → Clawd icon → HUD.
+
 ### Track System
 
 **TrackDef** (typedef): waypoints, halfWidth, worldW/H, checkpoints, theme name.
@@ -161,6 +181,9 @@ Generated with ffmpeg:
 - `beep_go.mp3` — 1320Hz sine, 0.3s (go signal)
 - `collision.mp3` — pink noise burst, 0.3s (0.5s cooldown)
 - `screech.mp3` — filtered white noise, 0.5s (0.4s cooldown)
+- `explosion.mp3` — low-freq pink noise, 0.4s (rocket hit, 0.5s cooldown)
+- `pickup.mp3` — ascending 3-tone chime 660→880→1100Hz, 0.24s (power-up pickup)
+- `boost.mp3` — rising whoosh, 0.3s (speed boost activation)
 
 ### Music
 
@@ -233,6 +256,9 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
 │   ├── engine_off_high.mp3 # BAC Mono throttle-off high RPM
 │   ├── collision.mp3       # Generated pink noise
 │   ├── screech.mp3         # Generated filtered white noise
+│   ├── explosion.mp3       # Generated low-freq pink noise (rocket hit)
+│   ├── pickup.mp3          # Generated ascending 3-tone chime (power-up pickup)
+│   ├── boost.mp3           # Generated rising whoosh (speed boost)
 │   ├── beep.mp3            # Generated 880Hz sine
 │   ├── beep_go.mp3         # Generated 1320Hz sine
 │   ├── menu_music.mp3      # "Indie Kart Main Menu Theme"
@@ -258,6 +284,8 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
     ├── Camera.hx           # Smooth-follow viewport
     ├── Checkpoint.hx       # Lap/checkpoint crossing detection
     ├── SoundManager.hx     # 4-layer engine audio, music, SFX
+    ├── PowerUp.hx          # Power-up spawning, pickup, respawn, rendering
+    ├── Rocket.hx           # Rocket projectile physics, hit detection, rendering
     └── MathUtil.hx         # lerp, angleDiff, clamp, distToSegment, etc.
 ```
 

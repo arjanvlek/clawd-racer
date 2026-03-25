@@ -37,6 +37,18 @@ class SndRaceJungle extends flash.media.Sound {}
 @:sound("sounds/race_country.mp3")
 class SndRaceCountry extends flash.media.Sound {}
 
+@:sound("sounds/explosion.mp3")
+class SndExplosion extends flash.media.Sound {}
+
+@:sound("sounds/pickup.mp3")
+class SndPickup extends flash.media.Sound {}
+
+@:sound("sounds/boost.mp3")
+class SndBoost extends flash.media.Sound {}
+
+@:sound("sounds/rocket_fire.mp3")
+class SndRocketFire extends flash.media.Sound {}
+
 class SoundManager {
     // 4-layer engine: on_low, on_high, off_low, off_high
     private var chOnLow:flash.media.SoundChannel;
@@ -59,6 +71,10 @@ class SoundManager {
     private var raceDesert:SndRaceDesert;
     private var raceJungle:SndRaceJungle;
     private var raceCountry:SndRaceCountry;
+    private var explosion:SndExplosion;
+    private var pickup:SndPickup;
+    private var boost:SndBoost;
+    private var rocketFire:SndRocketFire;
 
     private var tOnLow:flash.media.SoundTransform;
     private var tOnHigh:flash.media.SoundTransform;
@@ -66,6 +82,7 @@ class SoundManager {
     private var tOffHigh:flash.media.SoundTransform;
     private var collisionCooldown:Float;
     private var screechCooldown:Float;
+    private var explosionCooldown:Float;
 
     private static inline var BASE_VOL:Float = 0.4;
 
@@ -83,12 +100,17 @@ class SoundManager {
         raceDesert = new SndRaceDesert();
         raceJungle = new SndRaceJungle();
         raceCountry = new SndRaceCountry();
+        explosion = new SndExplosion();
+        pickup = new SndPickup();
+        boost = new SndBoost();
+        rocketFire = new SndRocketFire();
         tOnLow = new flash.media.SoundTransform(0);
         tOnHigh = new flash.media.SoundTransform(0);
         tOffLow = new flash.media.SoundTransform(BASE_VOL);
         tOffHigh = new flash.media.SoundTransform(0);
         collisionCooldown = 0;
         screechCooldown = 0;
+        explosionCooldown = 0;
         enginePreloadStep = 0;
     }
 
@@ -164,6 +186,7 @@ class SoundManager {
     public function tick(dt:Float):Void {
         if (collisionCooldown > 0) collisionCooldown -= dt;
         if (screechCooldown > 0) screechCooldown -= dt;
+        if (explosionCooldown > 0) explosionCooldown -= dt;
         // Self-healing: retry race music if it failed to start
         if (raceMusicSound != null && raceMusicChannel == null) {
             raceMusicChannel = raceMusicSound.play(0, 100, new flash.media.SoundTransform(0.7));
@@ -227,5 +250,23 @@ class SoundManager {
             raceMusicChannel.stop();
             raceMusicChannel = null;
         }
+    }
+
+    public function playExplosion():Void {
+        if (explosionCooldown > 0) return;
+        explosionCooldown = 0.5;
+        explosion.play(0, 0, new flash.media.SoundTransform(0.6));
+    }
+
+    public function playPickup():Void {
+        pickup.play(0, 0, new flash.media.SoundTransform(0.5));
+    }
+
+    public function playBoost():Void {
+        boost.play(0, 0, new flash.media.SoundTransform(0.4));
+    }
+
+    public function playRocketFire():Void {
+        rocketFire.play(0, 0, new flash.media.SoundTransform(0.5));
     }
 }
