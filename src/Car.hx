@@ -48,7 +48,7 @@ class Car {
         this.color = color;
         this.name = name;
         this.lap = 1;
-        this.nextCheckpoint = 1;
+        this.nextCheckpoint = 0;
         this.finished = false;
         this.finishTime = 0;
         this.position = 0;

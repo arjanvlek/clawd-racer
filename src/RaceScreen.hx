@@ -331,14 +331,14 @@ class RaceScreen {
         for (c in allCars) {
             if (c.finished) continue;
             var result = checkpoint.check(c.prevX, c.prevY, c.x, c.y, c.lap, c.nextCheckpoint);
+            c.lap = result.lap;
+            c.nextCheckpoint = result.nextCp;
             if (result.crossedStart && c.lap > 1) {
                 // Completed a lap — record time
                 var lapTime = raceTime - c.currentLapStart;
                 if (lapTime < c.bestLapTime) c.bestLapTime = lapTime;
                 c.currentLapStart = raceTime;
             }
-            c.lap = result.lap;
-            c.nextCheckpoint = result.nextCp;
             if (result.finished) {
                 c.finished = true;
                 finishOrder++;

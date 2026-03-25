@@ -26,7 +26,7 @@ class TrackData {
             halfWidth: 35,
             worldW: 2000,
             worldH: 1500,
-            checkpoints: [0, 4, 8, 12, 16],
+            checkpoints: [4, 8, 12, 16, 0],
             theme: "city"
         };
     }
@@ -46,7 +46,7 @@ class TrackData {
             halfWidth: 40,
             worldW: 2800,
             worldH: 1900,
-            checkpoints: [0, 3, 7, 11],
+            checkpoints: [3, 7, 11, 0],
             theme: "desert"
         };
     }
@@ -70,7 +70,7 @@ class TrackData {
             halfWidth: 27,
             worldW: 1500,
             worldH: 1500,
-            checkpoints: [0, 6, 12, 18, 24],
+            checkpoints: [6, 12, 18, 24, 0],
             theme: "jungle"
         };
     }
@@ -91,7 +91,7 @@ class TrackData {
             halfWidth: 32,
             worldW: 2500,
             worldH: 2000,
-            checkpoints: [0, 3, 8, 12],
+            checkpoints: [3, 8, 12, 0],
             theme: "country"
         };
     }
