@@ -200,9 +200,10 @@ class RaceScreen {
             hud.showCountdown("GO!");
             if (countdownTime + dt > 0) {
                 sound.playBeepGo();
-                sound.startEngine();    // just unmutes — already playing silently
-                sound.startRaceMusic(); // just unmutes — already playing silently
+                sound.startEngine();    // unmutes — already playing silently
+                sound.startRaceMusic(); // unmutes preloaded music (or starts fresh if preload failed)
             }
+            sound.tick(dt); // enable self-healing retry during countdown→racing gap
             if (countdownTime < -1) {
                 hud.hideCountdown();
                 state = "racing";

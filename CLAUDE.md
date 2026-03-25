@@ -165,10 +165,10 @@ Generated with ffmpeg:
 ### Music
 
 - `menu_music.mp3` — "Indie Kart Main Menu Theme" (first 15s trimmed, 48kbps mono, loops at 50% volume). Plays on menu and results screens.
-- `race_city.mp3` — "Midnight Gridlock" (Suno, 48kbps mono, loops at 60% volume). City Circuit.
-- `race_desert.mp3` — "Desert Dash" (Suno, 48kbps mono, loops at 60% volume). Desert Dash.
-- `race_jungle.mp3` — "Jungle Run" (Suno, 48kbps mono, loops at 60% volume). Jungle Run.
-- `race_country.mp3` — "Country Road" (Suno, 48kbps mono, loops at 60% volume). Country Road.
+- `race_city.mp3` — "Midnight Gridlock" (Suno, 48kbps mono 22050 Hz, loops at 60% volume). City Circuit.
+- `race_desert.mp3` — "Desert Dash" (Suno, 48kbps mono 22050 Hz, loops at 60% volume). Desert Dash.
+- `race_jungle.mp3` — "Jungle Run" (Suno, 48kbps mono 22050 Hz, loops at 60% volume). Jungle Run.
+- `race_country.mp3` — "Country Road" (Suno, 48kbps mono 22050 Hz, loops at 60% volume). Country Road.
 
 All race music starts at GO and stops when the race finishes or the player quits.
 
@@ -177,10 +177,10 @@ All race music starts at GO and stops when the race finishes or the player quits
 All music and engine samples are converted with ffmpeg before embedding:
 
 ```bash
-# Music: convert to mono 48kbps MP3
-ffmpeg -y -i input.mp3 -ac 1 -b:a 48k sounds/output.mp3
+# Race music: convert to mono 48kbps MP3 at 22050 Hz (Flash-native sample rate), strip cover art
+ffmpeg -y -i input.mp3 -ac 1 -ar 22050 -b:a 48k -vn sounds/output.mp3
 
-# Menu music: also trim first 15 seconds
+# Menu music: trim first 15 seconds, mono 48kbps
 ffmpeg -y -ss 15 -i input.mp3 -ac 1 -b:a 48k sounds/menu_music.mp3
 
 # Engine samples: extract 2s loop from middle of WAV source
@@ -286,3 +286,4 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
 - **`@:sound` / `@:bitmap` metadata**: Haxe's Flash target embeds assets directly into the SWF. Classes must extend `flash.media.Sound` or `flash.display.BitmapData`. Multiple such classes can coexist in one `.hx` file as module sub-types.
 - **SWF version**: Targeting `--swf-version 9` (Flash Player 9, 2006). All APIs used are available in FP9. The deprecated `--swf-header` flag was replaced with `-D swf-header=800:600:30:1a1a2e`.
 - **Ruffle compatibility**: The game runs well in Ruffle. Looping sounds (`play(0, 999999, transform)`) and `SoundTransform` mutations on channels work correctly.
+- **MP3 sample rates for Flash Player**: Race music must use 22050 Hz (a native Flash Player sample rate), not 48000 Hz. Real Flash Player 10 on Windows XP fails to play 48 kHz MP3s when decoded concurrently with other sounds — the non-standard sample rate increases decode load and the SWF DefineSound tag cannot represent 48 kHz (only 5512/11025/22050/44100). Ruffle handles 48 kHz fine, masking the issue. Menu music at 48 kHz works because it plays alone (no concurrent decodes).

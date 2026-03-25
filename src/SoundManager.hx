@@ -103,15 +103,9 @@ class SoundManager {
             case 1: chOnHigh = sndOnHigh.play(0, 100, silent);
             case 2: chOffLow = sndOffLow.play(0, 100, silent);
             case 3: chOffHigh = sndOffHigh.play(0, 100, silent);
-            case 4:
-                // Trigger decode of race music: play silently then immediately stop
-                if (raceMusicSound != null) {
-                    var ch = raceMusicSound.play(0, 0, silent);
-                    if (ch != null) ch.stop();
-                }
         }
         enginePreloadStep++;
-        return enginePreloadStep >= 5;
+        return enginePreloadStep >= 4;
     }
 
     public function startEngine():Void {
@@ -221,7 +215,7 @@ class SoundManager {
         };
     }
 
-    // Play race music from the beginning (decode was triggered during preload step)
+    // Start race music (no preload — relies on self-healing retry in tick())
     public function startRaceMusic():Void {
         if (raceMusicSound != null) {
             raceMusicChannel = raceMusicSound.play(0, 100, new flash.media.SoundTransform(0.7));
