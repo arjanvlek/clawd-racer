@@ -120,7 +120,7 @@ class MenuScreen {
         }
 
         // Controls / footer
-        panelLayer.addChild(makeText("WASD / Arrows = Drive | Space = Handbrake | ESC = Pause", Std.int(PANEL_X + 20), 495, 440, 25, 11, 0x999999));
+        panelLayer.addChild(makeText("WASD/Arrows = Drive | Ctrl = Brake | Space = Rocket | ESC = Pause", Std.int(PANEL_X + 20), 495, 440, 25, 11, 0x999999));
         var fpVer = flash.system.Capabilities.version;
         var parts = fpVer.split(" ");
         var verNum = if (parts.length > 1) parts[1].split(",")[0] else fpVer;

@@ -47,16 +47,14 @@ class PlayerCar {
         if (isKey(65) || isKey(37)) steer -= 1;
         // D or Right
         if (isKey(68) || isKey(39)) steer += 1;
-        // Space = fire rocket if has one, else handbrake
-        if (isKey(32)) {
-            if (car.rockets > 0) {
-                car.rockets--;
-                firedRocket = true;
-                keysDown.set(32, false); // consume to prevent repeat-fire
-            } else {
-                handbrake = true;
-            }
+        // Space = fire rocket
+        if (isKey(32) && car.rockets > 0) {
+            car.rockets--;
+            firedRocket = true;
+            keysDown.set(32, false); // consume to prevent repeat-fire
         }
+        // Ctrl = handbrake
+        if (isKey(17)) handbrake = true;
 
         car.applyPhysics(throttle, steer, handbrake, onTrack, dt);
     }

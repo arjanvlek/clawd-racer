@@ -111,7 +111,7 @@ AI cars follow track waypoints with proportional steering (`angleDiff * 2.5`). K
 
 **Rocket.hx**: Projectile travels at 600 px/s in firing car's facing direction. Max lifetime 2s. Hit radius 18px (skips owner car). On hit: target stunned for 3s, loses 70% speed, explosion visual (expanding orange/yellow circles, 0.5s) + explosion sound.
 
-**Spacebar dual-use**: If player has a rocket → fires rocket (keypress consumed). Otherwise → handbrake. Player fires once per press (key consumed via `keysDown.set(32, false)`).
+**Controls**: Spacebar fires a rocket (keypress consumed via `keysDown.set(32, false)` to prevent repeat-fire). Ctrl (keyCode 17) is the handbrake.
 
 **Rendering order**: Track → Power-ups → AI cars → Player car → Rockets → Explosions → Clawd icon → HUD.
 

@@ -356,7 +356,7 @@ class RaceScreen {
         sound.updateEngine(Math.abs(player.car.speed) / 350.0, throttle);
 
         // Handbrake screech
-        if (player.isKey(32) && Math.abs(player.car.speed) > 100) {
+        if (player.isKey(17) && Math.abs(player.car.speed) > 100) {
             sound.playScreech();
         }
 
