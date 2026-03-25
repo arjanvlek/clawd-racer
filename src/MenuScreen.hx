@@ -74,6 +74,7 @@ class MenuScreen {
         // --- Layer 3: Panel + text ---
         panelLayer = new flash.display.Sprite();
         panelLayer.alpha = 0;
+        panelLayer.cacheAsBitmap = true;
         sprite.addChild(panelLayer);
 
         var pg = panelLayer.graphics;
@@ -97,6 +98,9 @@ class MenuScreen {
             pg.lineStyle();
         }
 
+        // Title
+        panelLayer.addChild(makeText("CLAWD RACER", Std.int(PANEL_X + 30), 70, 400, 60, 36, 0x00FF00));
+
         // Subtitle
         panelLayer.addChild(makeText("Select Your Track", Std.int(PANEL_X + 30), 160, 300, 30, 18, 0xFF6600));
 
@@ -117,7 +121,10 @@ class MenuScreen {
 
         // Controls / footer
         panelLayer.addChild(makeText("WASD / Arrows = Drive | Space = Handbrake | ESC = Pause", Std.int(PANEL_X + 20), 495, 440, 25, 11, 0x999999));
-        panelLayer.addChild(makeText("v1.0 - Flash Player 9", Std.int(PANEL_X + 140), 525, 200, 20, 10, 0x666666));
+        var fpVer = flash.system.Capabilities.version;
+        var parts = fpVer.split(" ");
+        var verNum = if (parts.length > 1) parts[1].split(",")[0] else fpVer;
+        panelLayer.addChild(makeText("v1.0 - Flash Player " + verNum, Std.int(PANEL_X + 140), 525, 200, 20, 10, 0x666666));
         panelLayer.addChild(makeText("Press 1-4 to quick start", Std.int(PANEL_X + 20), 540, 200, 20, 10, 0x666666));
     }
 
