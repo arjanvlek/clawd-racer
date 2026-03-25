@@ -56,6 +56,11 @@ Gentle rolling countryside curves. The most forgiving track, great for beginners
 - **Results screen** with positions and times
 - **Pause/resume** functionality
 
+## Looking for an old version of Adobe Flash Player?
+
+See https://www.oldversion.com/windows/macromedia-flash-player/macromedia-flash-player-10-1-ie/
+for a working version of Adobe Flash Player on Windows XP with IE.
+
 ## Credits
 
 - Engine audio samples from [markeasting/engine-audio](https://github.com/markeasting/engine-audio) (MIT license)
