@@ -18,14 +18,17 @@ The game runs in your browser. Since it's built as a Flash SWF file, you'll need
 | **S** / **↓** | Brake / Reverse |
 | **A** / **←** | Steer Left |
 | **D** / **→** | Steer Right |
-| **Space** | Handbrake (drift!) |
+| **Ctrl** | Handbrake (drift!) |
+| **Space** | Fire rocket (when carrying one) |
 | **ESC** | Pause |
 | **Q** | Quit race (when paused) |
 | **1–4** | Quick track select from menu |
 
 ### Tips
 
-- Use the **handbrake** on tight corners to drift through them — it gives you extra turning at the cost of speed
+- Use the **handbrake** (Ctrl) on tight corners to drift through them — it gives you extra turning at the cost of speed
+- Pick up **power-ups** on the track — speed boosts, rockets, and snails that slow opponents
+- Fire a **rocket** with Space to stun the car ahead of you for 3 seconds
 - Going **off-track** slows you down significantly — stay on the road!
 - Watch out for **Red** — he's the fastest AI opponent
 - Each race is **3 laps** — pace yourself and aim for consistency
@@ -44,10 +47,24 @@ Narrow and winding with many turns. The tightest track — stay focused and keep
 ### 4. Country Road
 Gentle rolling countryside curves. The most forgiving track, great for beginners.
 
+## Power-Ups
+
+Collect items scattered across the track to gain an advantage:
+
+| Power-Up | Color | Effect |
+|----------|-------|--------|
+| **Speed Boost** | Green | 1.5× max speed for 3 seconds |
+| **Rocket** | Red | Fire a projectile with Space — stuns the target for 3 seconds |
+| **Snail** | Purple | Slows the nearest opponent to 0.5× speed for 3 seconds |
+
+Power-ups respawn at a new random location 8 seconds after being picked up. AI opponents also pick up and use power-ups!
+
 ## Features
 
 - **4 unique tracks** with themed scenery (buildings, cacti, trees, fences)
 - **3 AI opponents** with different skill levels
+- **Power-ups** — speed boosts, rockets, and snails scattered across the track
+- **Rocket combat** — fire projectiles to stun opponents
 - **Lap timing** with best lap tracking
 - **Engine sounds** that respond to your throttle and speed (based on real BAC Mono engine samples)
 - **Unique music** for each track
