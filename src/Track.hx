@@ -28,14 +28,14 @@ class Track {
         // Draw road
         drawRoad(g);
 
-        // Draw scenery
-        drawScenery(g);
-
         // Draw start/finish line
         drawStartLine(g);
 
         var mat = new flash.geom.Matrix();
         preRendered.draw(shape, mat);
+
+        // Draw scenery sprites directly onto the pre-rendered bitmap
+        drawScenerySprites();
     }
 
     private function getBgColor():Int {
@@ -167,7 +167,11 @@ class Track {
         return (s * 1103515245 + 12345) & 0x7FFFFFFF;
     }
 
-    private function drawScenery(g:flash.display.Graphics):Void {
+    private function drawScenerySprites():Void {
+        var assets = SceneryAssets.getForTheme(theme);
+        var numAssets = assets.length;
+        if (numAssets == 0) return;
+
         // Seed-based pseudo-random for consistent scenery
         var seed = waypoints.length * 7 + Std.int(halfWidth);
         for (i in 0...100) {
@@ -188,404 +192,17 @@ class Track {
             }
             if (tooClose) continue;
 
-            // Pick object type via weighted random
+            // Pick a sprite from the theme's asset list
             seed = nextSeed(seed);
-            var roll = seed % 100;
+            var asset = assets[seed % numAssets];
+            var aw = asset.width;
+            var ah = asset.height;
 
-            switch (theme) {
-                case "city":
-                    if (roll < 40) seed = drawBuilding(g, sx, sy, seed);
-                    else if (roll < 60) seed = drawStreetLight(g, sx, sy, seed);
-                    else if (roll < 75) seed = drawParkedCar(g, sx, sy, seed);
-                    else if (roll < 90) seed = drawDumpster(g, sx, sy, seed);
-                    else drawFireHydrant(g, sx, sy);
-
-                case "desert":
-                    if (roll < 35) drawCactus(g, sx, sy);
-                    else if (roll < 60) seed = drawRock(g, sx, sy, seed);
-                    else if (roll < 75) seed = drawDeadTree(g, sx, sy, seed);
-                    else if (roll < 90) seed = drawTumbleweed(g, sx, sy, seed);
-                    else drawSkull(g, sx, sy);
-
-                case "jungle":
-                    if (roll < 35) drawJungleTree(g, sx, sy);
-                    else if (roll < 55) seed = drawPalmTree(g, sx, sy, seed);
-                    else if (roll < 75) seed = drawBush(g, sx, sy, seed);
-                    else if (roll < 90) seed = drawRuinBlock(g, sx, sy, seed);
-                    else seed = drawVine(g, sx, sy, seed);
-
-                case "country":
-                    if (roll < 20) drawHaystack(g, sx, sy);
-                    else if (roll < 35) drawFenceSegment(g, sx, sy);
-                    else if (roll < 55) seed = drawBarn(g, sx, sy, seed);
-                    else if (roll < 70) drawWindmill(g, sx, sy);
-                    else if (roll < 85) drawCow(g, sx, sy);
-                    else seed = drawPond(g, sx, sy, seed);
-
-                default:
-            }
+            // Stamp the sprite centered at (sx, sy)
+            var destPoint = new flash.geom.Point(sx - Std.int(aw / 2), sy - Std.int(ah / 2));
+            var srcRect = new flash.geom.Rectangle(0, 0, aw, ah);
+            preRendered.copyPixels(asset, srcRect, destPoint, null, null, true);
         }
-    }
-
-    // ---- City scenery ----
-
-    private function drawBuilding(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var bw = 20 + seed % 40;
-        seed = nextSeed(seed);
-        var bh = 20 + seed % 40;
-        seed = nextSeed(seed);
-        var shade = 0x40 + seed % 0x30;
-        g.beginFill((shade << 16) | (shade << 8) | shade);
-        g.drawRect(sx - bw / 2, sy - bh / 2, bw, bh);
-        g.endFill();
-        // Windows
-        g.beginFill(0xFFFF88, 0.6);
-        var wx = sx - bw / 2 + 4;
-        while (wx < sx + bw / 2 - 4) {
-            var wy = sy - bh / 2 + 4;
-            while (wy < sy + bh / 2 - 4) {
-                g.drawRect(wx, wy, 3, 3);
-                wy += 7;
-            }
-            wx += 7;
-        }
-        g.endFill();
-        return seed;
-    }
-
-    private function drawStreetLight(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var height = 14 + seed % 6;
-        // Pole
-        g.beginFill(0x888888);
-        g.drawRect(sx - 1, sy - height, 2, height);
-        g.endFill();
-        // Lamp glow
-        g.beginFill(0xFFFF66, 0.2);
-        g.drawCircle(sx, sy - height, 6);
-        g.endFill();
-        // Lamp
-        g.beginFill(0xFFFF88);
-        g.drawCircle(sx, sy - height, 3);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawParkedCar(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var colors = [0xCC2222, 0x2244AA, 0xDDDDDD, 0x333333, 0x22AA44];
-        var col = colors[seed % colors.length];
-        // Body
-        g.beginFill(col);
-        g.drawRect(sx - 5, sy - 3, 10, 6);
-        g.endFill();
-        // Wheels
-        g.beginFill(0x222222);
-        g.drawCircle(sx - 3, sy + 3, 1.5);
-        g.drawCircle(sx + 3, sy + 3, 1.5);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawDumpster(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        // Body
-        g.beginFill(0x2a5a2a);
-        g.drawRect(sx - 5, sy - 4, 10, 8);
-        g.endFill();
-        // Lid
-        g.beginFill(0x3a7a3a);
-        g.drawRect(sx - 5, sy - 5, 10, 2);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawFireHydrant(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        g.beginFill(0xCC2222);
-        g.drawRect(sx - 2, sy - 3, 4, 6);
-        g.drawCircle(sx, sy - 3, 2.5);
-        g.endFill();
-    }
-
-    // ---- Desert scenery ----
-
-    private function drawCactus(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        g.beginFill(0x2d5a1e);
-        g.drawRect(sx - 2, sy - 15, 4, 20);
-        g.drawRect(sx + 2, sy - 10, 8, 3);
-        g.drawRect(sx + 7, sy - 14, 3, 7);
-        g.drawRect(sx - 8, sy - 8, 6, 3);
-        g.drawRect(sx - 8, sy - 12, 3, 7);
-        g.endFill();
-    }
-
-    private function drawRock(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var r = 5 + seed % 8;
-        g.beginFill(0x8a7a6a);
-        g.moveTo(sx - r, sy + r * 0.3);
-        g.lineTo(sx - r * 0.5, sy - r * 0.6);
-        g.lineTo(sx + r * 0.3, sy - r * 0.7);
-        g.lineTo(sx + r, sy + r * 0.2);
-        g.lineTo(sx + r * 0.4, sy + r * 0.5);
-        g.lineTo(sx - r, sy + r * 0.3);
-        g.endFill();
-        // Highlight
-        g.beginFill(0x9a8a7a, 0.4);
-        g.moveTo(sx - r * 0.3, sy - r * 0.4);
-        g.lineTo(sx + r * 0.2, sy - r * 0.5);
-        g.lineTo(sx + r * 0.5, sy);
-        g.lineTo(sx - r * 0.3, sy - r * 0.4);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawDeadTree(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var h = 10 + seed % 8;
-        // Trunk
-        g.beginFill(0x5a4030);
-        g.drawRect(sx - 1.5, sy - h, 3, h);
-        g.endFill();
-        // Branches
-        g.lineStyle(1, 0x5a4030);
-        g.moveTo(sx, sy - h * 0.7);
-        g.lineTo(sx + 6, sy - h - 2);
-        g.moveTo(sx, sy - h * 0.5);
-        g.lineTo(sx - 5, sy - h + 1);
-        g.lineStyle();
-        return seed;
-    }
-
-    private function drawTumbleweed(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var r = 4 + seed % 4;
-        g.beginFill(0x8a7040, 0.6);
-        g.drawCircle(sx, sy, r);
-        g.endFill();
-        // Cross lines
-        g.lineStyle(1, 0x6a5030, 0.5);
-        g.moveTo(sx - r * 0.7, sy - r * 0.7);
-        g.lineTo(sx + r * 0.7, sy + r * 0.7);
-        g.moveTo(sx + r * 0.7, sy - r * 0.7);
-        g.lineTo(sx - r * 0.7, sy + r * 0.7);
-        g.lineStyle();
-        return seed;
-    }
-
-    private function drawSkull(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        // Head
-        g.beginFill(0xDDCCBB);
-        g.drawEllipse(sx - 3, sy - 2.5, 6, 5);
-        g.endFill();
-        // Eyes
-        g.beginFill(0x333333);
-        g.drawCircle(sx - 1, sy - 0.5, 0.8);
-        g.drawCircle(sx + 1, sy - 0.5, 0.8);
-        g.endFill();
-    }
-
-    // ---- Jungle scenery ----
-
-    private function drawJungleTree(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        g.beginFill(0x4a3020);
-        g.drawRect(sx - 2, sy - 5, 4, 10);
-        g.endFill();
-        g.beginFill(0x0a7a0a);
-        g.drawCircle(sx, sy - 10, 10);
-        g.endFill();
-        g.beginFill(0x0a6a0a, 0.7);
-        g.drawCircle(sx - 5, sy - 6, 7);
-        g.drawCircle(sx + 5, sy - 6, 7);
-        g.endFill();
-    }
-
-    private function drawPalmTree(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var h = 16 + seed % 6;
-        // Trunk
-        g.beginFill(0x6a4a2a);
-        g.drawRect(sx - 1.5, sy - h, 3, h);
-        g.endFill();
-        // Fronds (4 curved leaves)
-        g.lineStyle(2, 0x1a8a1a);
-        g.moveTo(sx, sy - h);
-        g.curveTo(sx + 10, sy - h - 4, sx + 14, sy - h + 6);
-        g.moveTo(sx, sy - h);
-        g.curveTo(sx - 10, sy - h - 4, sx - 14, sy - h + 6);
-        g.moveTo(sx, sy - h);
-        g.curveTo(sx + 6, sy - h - 8, sx + 4, sy - h + 8);
-        g.moveTo(sx, sy - h);
-        g.curveTo(sx - 6, sy - h - 8, sx - 4, sy - h + 8);
-        g.lineStyle();
-        // Coconuts
-        g.beginFill(0x5a3a1a);
-        g.drawCircle(sx + 1, sy - h + 1, 1.5);
-        g.drawCircle(sx - 1, sy - h + 2, 1.5);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawBush(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var r1 = 4 + seed % 4;
-        seed = nextSeed(seed);
-        var r2 = 3 + seed % 4;
-        g.beginFill(0x0a6a1a);
-        g.drawCircle(sx - 2, sy, r1);
-        g.endFill();
-        g.beginFill(0x0a8a2a, 0.8);
-        g.drawCircle(sx + 3, sy - 1, r2);
-        g.endFill();
-        g.beginFill(0x088a18, 0.7);
-        g.drawCircle(sx, sy - 3, r2 - 1);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawRuinBlock(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var bw = 8 + seed % 7;
-        seed = nextSeed(seed);
-        var bh = 6 + seed % 5;
-        // Stone
-        g.beginFill(0x7a7a6a);
-        g.drawRect(sx - bw / 2, sy - bh / 2, bw, bh);
-        g.endFill();
-        // Moss
-        g.beginFill(0x2a6a2a, 0.4);
-        g.drawRect(sx - bw / 2, sy - bh / 2, bw, bh * 0.4);
-        g.endFill();
-        // Crack line
-        g.lineStyle(1, 0x5a5a4a, 0.5);
-        g.moveTo(sx - bw * 0.3, sy - bh * 0.3);
-        g.lineTo(sx + bw * 0.2, sy + bh * 0.2);
-        g.lineStyle();
-        return seed;
-    }
-
-    private function drawVine(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var h = 10 + seed % 8;
-        // Stem
-        g.lineStyle(2, 0x1a6a1a);
-        g.moveTo(sx, sy);
-        g.lineTo(sx, sy + h);
-        g.lineStyle();
-        // Leaves
-        g.beginFill(0x2a8a2a);
-        g.drawCircle(sx - 2, sy + h * 0.3, 2);
-        g.drawCircle(sx + 2, sy + h * 0.6, 2);
-        g.drawCircle(sx - 1, sy + h * 0.8, 1.5);
-        g.endFill();
-        return seed;
-    }
-
-    // ---- Country scenery ----
-
-    private function drawHaystack(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        g.beginFill(0xBB9933);
-        g.drawCircle(sx, sy, 6);
-        g.endFill();
-        g.beginFill(0xAA8822);
-        g.drawRect(sx - 6, sy, 12, 4);
-        g.endFill();
-    }
-
-    private function drawFenceSegment(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        g.lineStyle(2, 0x8B6914);
-        g.moveTo(sx - 12, sy);
-        g.lineTo(sx + 12, sy);
-        g.moveTo(sx - 8, sy - 6);
-        g.lineTo(sx - 8, sy + 2);
-        g.moveTo(sx + 8, sy - 6);
-        g.lineTo(sx + 8, sy + 2);
-        g.lineStyle();
-    }
-
-    private function drawBarn(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var bw = 16 + seed % 6;
-        var bh = 12 + seed % 4;
-        // Walls
-        g.beginFill(0xAA2222);
-        g.drawRect(sx - bw / 2, sy - bh / 2, bw, bh);
-        g.endFill();
-        // Roof (triangle)
-        g.beginFill(0x5a3a1a);
-        g.moveTo(sx - bw / 2 - 2, sy - bh / 2);
-        g.lineTo(sx, sy - bh / 2 - 8);
-        g.lineTo(sx + bw / 2 + 2, sy - bh / 2);
-        g.lineTo(sx - bw / 2 - 2, sy - bh / 2);
-        g.endFill();
-        // Door
-        g.beginFill(0xEEEEDD);
-        g.drawRect(sx - 2, sy + bh / 2 - 6, 4, 6);
-        g.endFill();
-        return seed;
-    }
-
-    private function drawWindmill(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        // Tower
-        g.beginFill(0x999999);
-        g.drawRect(sx - 2, sy - 18, 4, 18);
-        g.endFill();
-        // Blades
-        g.lineStyle(1, 0x777777);
-        g.moveTo(sx, sy - 18);
-        g.lineTo(sx, sy - 26);
-        g.moveTo(sx, sy - 18);
-        g.lineTo(sx + 8, sy - 18);
-        g.moveTo(sx, sy - 18);
-        g.lineTo(sx, sy - 10);
-        g.moveTo(sx, sy - 18);
-        g.lineTo(sx - 8, sy - 18);
-        g.lineStyle();
-        // Hub
-        g.beginFill(0x666666);
-        g.drawCircle(sx, sy - 18, 1.5);
-        g.endFill();
-    }
-
-    private function drawCow(g:flash.display.Graphics, sx:Float, sy:Float):Void {
-        // Body
-        g.beginFill(0xEEEEEE);
-        g.drawEllipse(sx - 4, sy - 2.5, 8, 5);
-        g.endFill();
-        // Spots
-        g.beginFill(0x333333);
-        g.drawCircle(sx - 1, sy - 1, 1.5);
-        g.drawCircle(sx + 2, sy + 0.5, 1);
-        g.endFill();
-        // Head
-        g.beginFill(0xBB9977);
-        g.drawCircle(sx + 5, sy - 1, 2.5);
-        g.endFill();
-        // Legs
-        g.beginFill(0x222222);
-        g.drawRect(sx - 3, sy + 2.5, 1, 3);
-        g.drawRect(sx + 2, sy + 2.5, 1, 3);
-        g.endFill();
-    }
-
-    private function drawPond(g:flash.display.Graphics, sx:Float, sy:Float, seed:Int):Int {
-        seed = nextSeed(seed);
-        var pw = 12 + seed % 7;
-        seed = nextSeed(seed);
-        var ph = 8 + seed % 5;
-        // Water
-        g.beginFill(0x3366AA, 0.7);
-        g.drawEllipse(sx - pw / 2, sy - ph / 2, pw, ph);
-        g.endFill();
-        // Reeds
-        g.lineStyle(1, 0x4a8a3a);
-        g.moveTo(sx - pw / 2 + 2, sy);
-        g.lineTo(sx - pw / 2 + 2, sy - 5);
-        g.moveTo(sx + pw / 2 - 2, sy - 1);
-        g.lineTo(sx + pw / 2 - 2, sy - 6);
-        g.lineStyle();
-        return seed;
     }
 
     private function drawStartLine(g:flash.display.Graphics):Void {
