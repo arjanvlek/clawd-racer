@@ -130,7 +130,7 @@ AI cars follow track waypoints with proportional steering (`angleDiff * 2.5`). K
 
 **Important constraint**: World dimensions must stay ≤2880px in each axis — Flash Player 9's BitmapData limit. The Desert track was originally 3000×2000 which caused a silent failure (empty screen).
 
-**Track.hx** pre-renders the entire track (road, scenery, start line) to a single `BitmapData` at race start. Only cars + HUD are redrawn per frame. Scenery uses a seeded PRNG for consistent placement, checking distance to road segments to avoid placing objects on the track.
+**Track.hx** pre-renders the entire track (road, scenery, start line) to a single `BitmapData` at race start. Only cars + HUD are redrawn per frame. Scenery uses sprites from Kenney's Top-Down Tanks Redux pack (CC0), embedded via `@:bitmap` in `SceneryAssets.hx`. A seeded PRNG ensures consistent placement, checking distance to road segments to avoid placing objects on the track. Sprites are stamped onto the pre-rendered bitmap via `BitmapData.copyPixels()` with alpha merging. Each theme has a curated list of 10 sprite assets (e.g. city gets barrels/crates/fences, jungle gets green trees/leaves/barricades).
 
 ### Checkpoint System (Checkpoint.hx)
 
@@ -267,7 +267,28 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
 │   ├── menu_bg.jpg         # Menu background (800×600)
 │   ├── logo.png            # Game logo with transparency (320×213)
 │   ├── clawd_icon.png      # Player car roof icon (14×11)
-│   └── get_flash.gif       # Flash Player download button placeholder
+│   ├── get_flash.gif       # Flash Player download button placeholder
+│   └── scenery/            # Kenney Top-Down Tanks Redux sprites (CC0)
+│       ├── tree_green_large.png   # 36×36 top-down tree canopy (green)
+│       ├── tree_green_small.png   # 24×24 top-down tree canopy (green)
+│       ├── tree_brown_large.png   # 36×36 top-down tree canopy (brown/autumn)
+│       ├── tree_brown_small.png   # 24×24 top-down tree canopy (brown/autumn)
+│       ├── tree_twigs.png         # 20×16 fallen twigs/branches
+│       ├── leaf.png               # 8×10 single leaf
+│       ├── barrel_red.png         # 16×16 top-down barrel (red)
+│       ├── barrel_green.png       # 16×16 top-down barrel (green)
+│       ├── barrel_rust.png        # 16×16 top-down barrel (rusty)
+│       ├── barrel_black.png       # 16×16 top-down barrel (black)
+│       ├── crate_wood.png         # 20×20 top-down wooden crate
+│       ├── crate_metal.png        # 20×20 top-down metal crate
+│       ├── fence_red.png          # 40×13 red road fence/barrier
+│       ├── fence_yellow.png       # 40×12 yellow road fence/barrier
+│       ├── barricade_wood.png     # 22×22 wooden X-barricade
+│       ├── barricade_metal.png    # 22×22 metal X-barricade
+│       ├── sandbag_brown.png      # 24×16 brown sandbag
+│       ├── sandbag_beige.png      # 24×16 beige sandbag
+│       ├── oil_spill_large.png    # 28×28 large oil puddle
+│       └── oil_spill_small.png    # 14×14 small oil puddle
 └── src/                    # Haxe source files
     ├── Main.hx             # Entry point, state machine, fade transitions
     ├── MenuScreen.hx       # Track selection with 3-stage animation
@@ -286,6 +307,7 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
     ├── SoundManager.hx     # 4-layer engine audio, music, SFX
     ├── PowerUp.hx          # Power-up spawning, pickup, respawn, rendering
     ├── Rocket.hx           # Rocket projectile physics, hit detection, rendering
+    ├── SceneryAssets.hx    # Embedded scenery sprites (Kenney CC0) + theme lists
     └── MathUtil.hx         # lerp, angleDiff, clamp, distToSegment, etc.
 ```
 
@@ -293,6 +315,7 @@ The Clawd character icon (`images/clawd_icon.png`, 14×11px with alpha) is displ
 
 | Source | Used for | License |
 |--------|----------|---------|
+| [Kenney's Top-Down Tanks Redux](https://kenney.nl/assets/topdown-tanks-redux) | Track scenery sprites (trees, barrels, crates, fences, barricades, sandbags, oil spills) | CC0 1.0 Universal |
 | [markeasting/engine-audio](https://github.com/markeasting/engine-audio) | BAC Mono engine WAV samples + crossfade algorithm | MIT |
 | User-provided "Indie Kart Main Menu Theme" MP3 (Suno) | Menu/results background music | Non-commercial |
 | User-provided "Midnight Gridlock" MP3 (Suno) | City Circuit race music | Non-commercial |
