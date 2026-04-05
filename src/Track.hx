@@ -28,14 +28,14 @@ class Track {
         // Draw road
         drawRoad(g);
 
-        // Draw scenery
-        drawScenery(g);
-
         // Draw start/finish line
         drawStartLine(g);
 
         var mat = new flash.geom.Matrix();
         preRendered.draw(shape, mat);
+
+        // Draw scenery sprites directly onto the pre-rendered bitmap
+        drawScenerySprites();
     }
 
     private function getBgColor():Int {
@@ -52,6 +52,70 @@ class Track {
         g.beginFill(getBgColor());
         g.drawRect(0, 0, worldW, worldH);
         g.endFill();
+
+        var seed = Std.int(worldW) * 13 + Std.int(worldH) * 7;
+        switch (theme) {
+            case "city":
+                // Faint grid suggesting city blocks
+                g.lineStyle(1, 0x222233, 0.1);
+                var x:Float = 80;
+                while (x < worldW) {
+                    g.moveTo(x, 0);
+                    g.lineTo(x, worldH);
+                    x += 80;
+                }
+                var y:Float = 80;
+                while (y < worldH) {
+                    g.moveTo(0, y);
+                    g.lineTo(worldW, y);
+                    y += 80;
+                }
+                g.lineStyle();
+
+            case "desert":
+                // Scattered sand texture dots
+                for (i in 0...25) {
+                    seed = nextSeed(seed);
+                    var dx = seed % Std.int(worldW);
+                    seed = nextSeed(seed);
+                    var dy = seed % Std.int(worldH);
+                    seed = nextSeed(seed);
+                    var dr = 1 + seed % 3;
+                    g.beginFill(0xd4b84a, 0.25);
+                    g.drawCircle(dx, dy, dr);
+                    g.endFill();
+                }
+
+            case "jungle":
+                // Dark undergrowth blobs
+                for (i in 0...12) {
+                    seed = nextSeed(seed);
+                    var jx = seed % Std.int(worldW);
+                    seed = nextSeed(seed);
+                    var jy = seed % Std.int(worldH);
+                    seed = nextSeed(seed);
+                    var jr = 20 + seed % 25;
+                    g.beginFill(0x0a4a0a, 0.15);
+                    g.drawCircle(jx, jy, jr);
+                    g.endFill();
+                }
+
+            case "country":
+                // Lighter field patches
+                for (i in 0...10) {
+                    seed = nextSeed(seed);
+                    var cx = seed % Std.int(worldW);
+                    seed = nextSeed(seed);
+                    var cy = seed % Std.int(worldH);
+                    seed = nextSeed(seed);
+                    var cr = 30 + seed % 25;
+                    g.beginFill(0x5aaa4a, 0.1);
+                    g.drawCircle(cx, cy, cr);
+                    g.endFill();
+                }
+
+            default:
+        }
     }
 
     private function drawRoad(g:flash.display.Graphics):Void {
@@ -99,13 +163,21 @@ class Track {
         }
     }
 
-    private function drawScenery(g:flash.display.Graphics):Void {
+    private static inline function nextSeed(s:Int):Int {
+        return (s * 1103515245 + 12345) & 0x7FFFFFFF;
+    }
+
+    private function drawScenerySprites():Void {
+        var assets = SceneryAssets.getForTheme(theme);
+        var numAssets = assets.length;
+        if (numAssets == 0) return;
+
         // Seed-based pseudo-random for consistent scenery
         var seed = waypoints.length * 7 + Std.int(halfWidth);
-        for (i in 0...40) {
-            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF;
+        for (i in 0...100) {
+            seed = nextSeed(seed);
             var sx = (seed % Std.int(worldW - 100)) + 50;
-            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF;
+            seed = nextSeed(seed);
             var sy = (seed % Std.int(worldH - 100)) + 50;
 
             // Check if too close to road
@@ -113,85 +185,23 @@ class Track {
             for (j in 0...waypoints.length) {
                 var next = (j + 1) % waypoints.length;
                 var d = MathUtil.distToSegment(sx, sy, waypoints[j].x, waypoints[j].y, waypoints[next].x, waypoints[next].y);
-                if (d < halfWidth + 30) {
+                if (d < halfWidth + 35) {
                     tooClose = true;
                     break;
                 }
             }
             if (tooClose) continue;
 
-            switch (theme) {
-                case "city":
-                    // Buildings
-                    seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF;
-                    var bw = 20 + seed % 40;
-                    seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF;
-                    var bh = 20 + seed % 40;
-                    seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF;
-                    var shade = 0x40 + seed % 0x30;
-                    g.beginFill((shade << 16) | (shade << 8) | shade);
-                    g.drawRect(sx - bw / 2, sy - bh / 2, bw, bh);
-                    g.endFill();
-                    // Windows
-                    g.beginFill(0xFFFF88, 0.6);
-                    var wx = sx - bw / 2 + 4;
-                    while (wx < sx + bw / 2 - 4) {
-                        var wy = sy - bh / 2 + 4;
-                        while (wy < sy + bh / 2 - 4) {
-                            g.drawRect(wx, wy, 3, 3);
-                            wy += 7;
-                        }
-                        wx += 7;
-                    }
-                    g.endFill();
+            // Pick a sprite from the theme's asset list
+            seed = nextSeed(seed);
+            var asset = assets[seed % numAssets];
+            var aw = asset.width;
+            var ah = asset.height;
 
-                case "desert":
-                    // Cacti
-                    g.beginFill(0x2d5a1e);
-                    g.drawRect(sx - 2, sy - 15, 4, 20);
-                    g.drawRect(sx + 2, sy - 10, 8, 3);
-                    g.drawRect(sx + 7, sy - 14, 3, 7);
-                    g.drawRect(sx - 8, sy - 8, 6, 3);
-                    g.drawRect(sx - 8, sy - 12, 3, 7);
-                    g.endFill();
-
-                case "jungle":
-                    // Trees
-                    g.beginFill(0x4a3020);
-                    g.drawRect(sx - 2, sy - 5, 4, 10);
-                    g.endFill();
-                    g.beginFill(0x0a7a0a);
-                    g.drawCircle(sx, sy - 10, 10);
-                    g.endFill();
-                    g.beginFill(0x0a6a0a, 0.7);
-                    g.drawCircle(sx - 5, sy - 6, 7);
-                    g.drawCircle(sx + 5, sy - 6, 7);
-                    g.endFill();
-
-                case "country":
-                    // Fences and haystacks
-                    if (i % 3 == 0) {
-                        // Haystack
-                        g.beginFill(0xBB9933);
-                        g.drawCircle(sx, sy, 6);
-                        g.endFill();
-                        g.beginFill(0xAA8822);
-                        g.drawRect(sx - 6, sy, 12, 4);
-                        g.endFill();
-                    } else {
-                        // Fence segment
-                        g.lineStyle(2, 0x8B6914);
-                        g.moveTo(sx - 12, sy);
-                        g.lineTo(sx + 12, sy);
-                        g.moveTo(sx - 8, sy - 6);
-                        g.lineTo(sx - 8, sy + 2);
-                        g.moveTo(sx + 8, sy - 6);
-                        g.lineTo(sx + 8, sy + 2);
-                        g.lineStyle();
-                    }
-
-                default:
-            }
+            // Stamp the sprite centered at (sx, sy)
+            var destPoint = new flash.geom.Point(sx - Std.int(aw / 2), sy - Std.int(ah / 2));
+            var srcRect = new flash.geom.Rectangle(0, 0, aw, ah);
+            preRendered.copyPixels(asset, srcRect, destPoint, null, null, true);
         }
     }
 

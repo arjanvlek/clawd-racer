@@ -80,6 +80,7 @@ for a working version of Adobe Flash Player on Windows XP with IE.
 
 ## Credits
 
+- Track scenery sprites from [Kenney's Top-Down Tanks Redux](https://kenney.nl/assets/topdown-tanks-redux) (CC0 1.0 Universal — public domain)
 - Engine audio samples from [markeasting/engine-audio](https://github.com/markeasting/engine-audio) (MIT license)
 - Race music generated with [Suno](https://suno.com) (non-commercial use)
 - Finish flag icon from [Flaticon](https://www.flaticon.com/free-icon/finish-flag_1247820)
